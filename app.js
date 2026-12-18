@@ -1,11 +1,16 @@
 const $=id=>document.getElementById(id)
 const ler=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}}
 const gravar=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
-let cfg=ler('tc_cfg',{modo:'treino',eu:'',feito:{}})
-const vazio=()=>({ops:[],orc:{},doc:1})
+let cfg=ler('tc_cfg',{eu:'',feito:{}})
+cfg.empresas||=[{id:'treino',nome:'Treino'},{id:'real',nome:'Empresa 1'}]
+cfg.emp||=cfg.modo||'treino'
+if(!cfg.empresas.some(e=>e.id===cfg.emp))cfg.emp='treino'
+cfg.modo=cfg.emp==='treino'?'treino':'real'
+const vazio=()=>({ops:[],orc:{},doc:1,tarefas:[],docs:[],contactos:[],ocorr:[],hist:[]})
 const antigas=()=>ler('contas',[]).map(o=>{const base={data:hoje(),op:{meter:'capital',pagar:'despesa'}[o.op]||o.op};return['comprar','vender','servico'].includes(o.op)?{...base,qtd:o.q,preco:o.v,pago:o.r??''}:{...base,valor:o.v}})
-let db=ler('tc_'+cfg.modo,null)||(cfg.modo==='treino'?{...vazio(),ops:antigas()}:vazio())
-const salvar=()=>{gravar('tc_'+cfg.modo,db);gravar('tc_cfg',cfg)}
+const carregar=()=>{const d=ler('tc_'+cfg.emp,null);return d?{...vazio(),...d}:cfg.emp==='treino'?{...vazio(),ops:antigas()}:vazio()}
+let db=carregar()
+const salvar=()=>{gravar('tc_'+cfg.emp,db);gravar('tc_cfg',cfg)}
 const F={tipo:['O quê?',[['45','Dinheiro em caixa'],['43','Dinheiro no banco'],['cliente','Cliente que já deve'],['fornecedor','Dívida a fornecedor'],['stock','Stock existente'],['equip','Equipamento existente'],['33','Empréstimo em curso']]],data:['Data','date'],quem:['Cliente / fornecedor / pessoa','text'],item:['Produto, serviço ou bem','text'],qtd:['Quantidade','number'],preco:['Preço de cada, sem IVA','number'],valor:['Valor (Kz)','number'],juros:['Juros (Kz)','number'],iva:['IVA %','number'],ret:['Cliente retém 6,5%?','check'],pago:['Pago/recebido agora (vazio = tudo)','number'],venc:['Vencimento','date'],meio:['Meio',[['45','Caixa'],['43','Banco']]],fixo:['Comportamento',[['fixo','Fixo'],['variavel','Variável']]],direto:['Ligação',[['indireto','Indirecto'],['direto','Directo']]],anos:['Vida útil (anos)','number'],alim:['Subsídio de alimentação','number'],transp:['Subsídio de transporte','number'],imposto:['Imposto',[['342','IRT'],['343','INSS'],['341','Imposto Industrial']]],doc:['Nº do documento','text'],aprov:['Quem autorizou','text']}
 const OPS={
 inicial:['Saldo inicial (o que já existe)','tipo quem item qtd valor venc doc','É o ponto de partida. Não é receita nem gasto. Em stock, o valor é o custo total das unidades.'],
@@ -31,7 +36,7 @@ let opSel='servico',msg=''
 const card=(t,h)=>`<section>${t?`<h2>${t}</h2>`:''}${h}</section>`
 const linhas=a=>a.map(([n,v,t])=>`<div class="r${t?' t':''}"><span>${n}</span><span>${typeof v==='number'?kz(v):v}</span></div>`).join('')
 const tabela=(cab,l)=>`<div class="sc"><table><tr>${cab.map(c=>`<th>${c}</th>`).join('')}</tr>${l.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`
-const campo=(id,rot,tipo,v='')=>Array.isArray(tipo)?`<label>${rot}<select id="${id}">${tipo.map(([k,n])=>`<option value="${k}"${k===v?' selected':''}>${n}</option>`).join('')}</select></label>`:tipo==='check'?`<label class="ck"><input type="checkbox" id="${id}"> ${rot}</label>`:tipo==='area'?`<label class="w">${rot}<textarea id="${id}" rows="4">${esc(v)}</textarea></label>`:`<label>${rot}<input id="${id}" type="${tipo}" value="${esc(v)}"${tipo==='number'?' inputmode="decimal" min="0" step="any"':''}></label>`
+const campo=(id,rot,tipo,v='')=>Array.isArray(tipo)?`<label>${rot}<select id="${id}">${tipo.map(([k,n])=>`<option value="${k}"${k===v?' selected':''}>${n}</option>`).join('')}</select></label>`:tipo==='check'?`<label class="ck"><input type="checkbox" id="${id}"> ${rot}</label>`:tipo==='area'?`<label class="w">${rot}<textarea id="${id}" rows="4">${esc(v)}</textarea></label>`:`<label>${rot}<input id="${id}" type="${tipo}" value="${esc(v)}"${id==='f_quem'?' list="dl_quem"':''}${tipo==='number'?' inputmode="decimal" min="0" step="any"':''}></label>`
 const bt=(a,t,x='',c='')=>`<button data-a="${a}" data-x="${x}" class="${c}">${t}</button>`
 const val=id=>$(id)?$(id).value.trim():''
 const nv=id=>num(val(id))
@@ -39,7 +44,7 @@ const registo=(permitidas)=>{
 if(!permitidas.includes(opSel))opSel=permitidas[0]
 const[nome,campos]=OPS[opSel]
 const def={data:hoje(),qtd:1,iva:0,anos:4}
-return card('Registar operação',`<label class="w">O que aconteceu?<select id="opsel">${permitidas.map(k=>`<option value="${k}"${k===opSel?' selected':''}>${OPS[k][0]}</option>`).join('')}</select></label><div class="g">${['data',...campos.split(' ')].map(c=>campo('f_'+c,c==='valor'&&opSel==='salario'?'Salário base bruto':F[c][0],F[c][1],def[c]??'')).join('')}</div>${opSel==='amortizar'?`<p>Sugestão mensal pelos bens registados: <b>${kz(livro(db.ops).bens.reduce((a,x)=>a+x.v/x.anos/12,0))}</b></p>`:''}<label class="w">Adivinha: com quanto ficam caixa + banco? (opcional)<input id="palpite" type="number" inputmode="numeric"></label><div class="g">${bt('registar','Confirmar','','p')}${bt('desfazer','Desfazer última')}</div><p class="m">${msg}</p>`)}
+return card('Registar operação',`<label class="w">O que aconteceu?<select id="opsel">${permitidas.map(k=>`<option value="${k}"${k===opSel?' selected':''}>${OPS[k][0]}</option>`).join('')}</select></label><div class="g">${['data',...campos.split(' ')].map(c=>campo('f_'+c,c==='valor'&&opSel==='salario'?'Salário base bruto':F[c][0],F[c][1],def[c]??'')).join('')}</div>${opSel==='amortizar'?`<p>Sugestão mensal pelos bens registados: <b>${kz(livro(db.ops).bens.reduce((a,x)=>a+x.v/x.anos/12,0))}</b></p>`:''}<label class="w">Adivinha: com quanto ficam caixa + banco? (opcional)<input id="palpite" type="number" inputmode="numeric"></label><div class="g">${bt('registar','Confirmar','','p')}${bt('desfazer','Desfazer última')}</div><p class="m">${msg}</p>${dlQuem()}`)}
 function registar(){
 const o={op:opSel,data:val('f_data')||hoje(),por:cfg.eu}
 for(const c of OPS[opSel][1].split(' '))o[c]=c==='ret'?$('f_ret').checked:val('f_'+c)
@@ -90,9 +95,9 @@ const custos=s=>{const d=db.ops.filter(o=>o.op==='despesa'),g=(k,v)=>d.filter(o=
 for(const o of d){const k=o.item||'Sem categoria';cat[k]=(cat[k]||0)+num(o.valor)}
 return card('Onde se gasta',linhas([['Fixos',g('fixo','fixo')],['Variáveis',g('fixo','variavel')],['Directos',g('direto','direto')],['Indirectos',g('direto','indireto')],...Object.entries(cat).sort((a,b)=>b[1]-a[1]).map(([k,v])=>[esc(k),v])]))+card('Rentabilidade por produto ou serviço',tabela(['Item','Receita','Custo directo','Margem'],Object.entries(s.itens).map(([k,x])=>[esc(k),kz(x.venda),kz(x.custo),x.venda?((x.venda-x.custo)/x.venda*100).toFixed(0)+'%':'—'])))+card('Ponto de equilíbrio',`<div class="g">${campo('pe_f','Custos fixos do mês','number',g('fixo','fixo')+s.pessoal||'')}${campo('pe_p','Preço por unidade','number')}${campo('pe_v','Custo variável por unidade','number')}</div>${bt('pe','Calcular','','p')}<p class="m" id="pe_r"></p>`)}
 const prazo=(dia)=>{const h=hoje(),[a,m,d]=h.split('-').map(Number),f=(x)=>new Date(Date.UTC(a,m-1+x,dia||0)).toISOString().slice(0,10);if(!dia)return new Date(Date.UTC(a,m,0)).toISOString().slice(0,10);return d<=dia?f(0):f(1)}
-const fiscal=s=>card('O que o sistema diz que deves ao Estado',linhas([['IVA cobrado',-s.b('344')],['IVA a deduzir',s.b('345')],['IVA a pagar (ou crédito)',-s.b('344')-s.b('345'),1],['IRT retido',-s.b('342')],['INSS',-s.b('343')],['Imposto Industrial registado',-s.b('341')],['Retenções sofridas (a abater)',s.b('347')]])+`<p>Próximos prazos: INSS <b>${prazo(10)}</b> · IRT e IVA <b>${prazo()}</b> (mês anterior). Confirma no calendário da AGT.</p><p>Estimativa de Imposto Industrial a 25% sobre o resultado antes de imposto: <b>${kz(Math.max(0,s.lucro+s.imposto)*.25)}</b>. É aproximação: o lucro fiscal tem acréscimos e deduções.</p>`)+card('Calculadora de IVA e retenção',`<div class="g">${campo('c_v','Valor','number')}${campo('c_t','Taxa IVA %','number',14)}</div>${bt('iva','Calcular','','p')}<p class="m" id="c_r"></p>`)
+const fiscal=s=>card('O que o sistema diz que deves ao Estado',linhas([['IVA cobrado',-s.b('344')],['IVA a deduzir',s.b('345')],['IVA a pagar (ou crédito)',-s.b('344')-s.b('345'),1],['IRT retido',-s.b('342')],['INSS',-s.b('343')],['Imposto Industrial registado',-s.b('341')],['Retenções sofridas (a abater)',s.b('347')]])+`<p>Próximos prazos: INSS <b>${prazo(10)}</b> · IRT <b>${prazo()}</b>. O prazo do IVA depende do regime e a AGT já o prorrogou: confirma no calendário da AGT.</p><p>Estimativa de Imposto Industrial a 25% sobre o resultado antes de imposto: <b>${kz(Math.max(0,s.lucro+s.imposto)*.25)}</b>. É aproximação: o lucro fiscal tem acréscimos e deduções.</p>`)+card('Calculadora de IVA e retenção',`<div class="g">${campo('c_v','Valor','number')}${campo('c_t','Taxa IVA %','number',14)}</div>${bt('iva','Calcular','','p')}<p class="m" id="c_r"></p>`)
 const folha=()=>card('Calculadora de salário (2026)',`<div class="g">${campo('s_b','Salário base','number')}${campo('s_a','Alimentação','number')}${campo('s_t','Transporte','number')}</div>${bt('sal','Calcular passo a passo','','p')}<p class="m" id="s_r"></p>`)
-function verificar(s){
+function alertas(s){
 const a=[],o=db.ops,vistos={}
 o.forEach(x=>{const k=[x.op,x.quem,x.valor,x.preco,x.qtd,x.data].join('|');if(vistos[k])a.push(`Possível duplicado: ${OPS[x.op][0]} ${x.quem||''} em ${x.data}`);vistos[k]=1
 if(OPS[x.op][1].includes('doc')&&!x.doc)a.push(`Sem documento: ${OPS[x.op][0]} de ${x.data}`)
@@ -102,6 +107,8 @@ if(x.data>hoje())a.push(`Data no futuro: ${OPS[x.op][0]} ${x.data}`)})
 for(const x of s.receber)if(x.falta>.5&&x.venc<hoje())a.push(`Cliente vencido: ${x.nome} ${kz(x.falta)}`)
 for(const x of s.pagar)if(x.falta>.5&&x.venc<hoje())a.push(`Fornecedor vencido: ${x.nome} ${kz(x.falta)}`)
 a.push(...s.erros)
+return a}
+function verificar(s){const a=alertas(s)
 return card(`Verificação automática: ${a.length} alerta(s)`,a.length?a.map(x=>`<p class="x">• ${esc(x)}</p>`).join(''):'<p class="ok">✓ Sem alertas. Isto não prova que está tudo certo: confere documentos à mão.</p>')+card('Contagem de caixa',`${campo('cont','Dinheiro contado','number')}${bt('contar','Comparar','','p')}<p class="m" id="cont_r"></p>`)+card('Inventário de activos e stock',tabela(['Bem','Valor','Anos','Desde'],s.bens.map(x=>[esc(x.nome),kz(x.v),x.anos,esc(x.data)]))+tabela(['Stock','Unid.','Custo'],Object.entries(s.stock).map(([k,x])=>[esc(k),x.q,kz(x.v)])))}
 const indic=s=>indicadores(s).map(([n,v,f,f2,e,acao])=>card(`${n}: <span class="${e>0?'ok':e<0?'x':''}">${v}</span>`,`<p><small>${f}</small></p><p><b>O que diz:</b> ${f2}</p><p>${e>0?'✓ Sinal favorável.':e<0?'⚠ Atenção. '+acao:'Sem dados suficientes para julgar.'}</p>`)).join('')
 const relatorio=s=>{const v=s.receber.filter(x=>x.falta>.5&&x.venc<hoje()).reduce((a,x)=>a+x.falta,0),i=indicadores(s).filter(x=>x[4]<0)
@@ -144,7 +151,7 @@ const CV=['Conhecimento dos fundamentos contabilísticos (activo, passivo, resul
 const VISTAS={
 trabalho:()=>{const s=livro(db.ops),real=cfg.modo==='real'
 return card(real?'Trabalho real':'Estás em modo Treino',`<p>${real?'Primeira vez: regista cada saldo inicial (caixa, banco, quem deve, a quem se deve, stock). Depois regista o dia a dia.':'Para trabalhar com dados da empresa, muda para o modo real. O treino fica guardado à parte.'}</p>${bt('modo',real?'Voltar ao Treino':'Mudar para Trabalho real','',real?'':'p')}`)+registo(Object.keys(OPS))+card('Resumo',linhas([['Caixa',s.b('45')],['Banco',s.b('43')],['Resultado',s.lucro]]))+abertos(s.receber,'A receber',1)+abertos(s.pagar,'A pagar',0)+diario(s)+ferramentas(s)},
-inicio:()=>{const s=livro(db.ops),feitas=AULAS.reduce((a,_,i)=>a+nota(i),0)
+form:()=>{const s=livro(db.ops),feitas=AULAS.reduce((a,_,i)=>a+nota(i),0)
 return card('Começa aqui',`<p>1. Lê <b>Aprender</b>. 2. Faz em <b>Praticar</b>. 3. Passa o <b>Teste</b>. 4. Cumpre as <b>Missões</b>.</p><p>Testes: <b>${feitas}/60</b> certas.</p>`)+card('Agora',linhas([['Dinheiro',s.dinheiro],['Lucro',s.lucro],['A receber',s.b('31')],['A pagar',s.passivo]]))+AULAS.map((a,i)=>[a,i]).sort((x,y)=>x[0].n-y[0].n).map(([a,i])=>`<a class="it" href="#m${i+1}"><span><small>Nível ${a.n}</small><br>${i+1}. ${a.t}</span><b>${nota(i)}/5</b></a>`).join('')+card('Treino relâmpago',`<p>${desafio[0]}</p><input id="dr" type="number" inputmode="numeric">${bt('drill','Responder','','p')}<p class="m" id="dr_r"></p>`)},
 missoes:()=>{let i=0;for(const o of db.ops)if(i<MISSOES.length&&MISSOES[i][1](o))i++
 return cfg.modo!=='treino'?card('Missões','<p>Só no modo Treino.</p>'):card(`Um mês de trabalho: ${i}/${MISSOES.length}`,MISSOES.map(([t],j)=>`<p class="${j<i?'ok':''}">${j<i?'✓':j===i?'▶':'○'} ${j<=i?t:'Missão bloqueada'}</p>`).join('')+(i===MISSOES.length?'<p><b>Mês fechado.</b> Vai ao módulo 8 e explica os indicadores.</p>':'<p>Faz as missões por ordem. Se já tinhas outros dados, apaga-os em Mais.</p>'))+registo(Object.keys(OPS))},
@@ -156,7 +163,7 @@ if(AULAS[i]){const a=AULAS[i],t=cfg.tab||'aprender'
 html=`<h2 class="tit">${i+1}. ${a.t}</h2><div class="tabs">${[['aprender','Aprender'],['praticar','Praticar'],['teste',`Teste ${nota(i)}/5`]].map(([k,n])=>bt('tab',n,k,k===t?'p':'')).join('')}</div>`+(t==='teste'?quiz(i):t==='praticar'?ferramenta(i,livro(db.ops)):card('A ideia',`<p>${a.ideia}</p>`)+card('Palavras, em português normal',a.termos.map(([n,d])=>`<details><summary>${n}</summary><p>${esc(d)}</p></details>`).join(''))+card('Como se faz no trabalho',`<ol>${a.passos.map(p=>`<li>${p}</li>`).join('')}</ol>`)+card('Frase para dizer ao chefe',`<p><b>“${a.chefe}”</b></p>`))}
 else html=(VISTAS[h]||VISTAS.inicio)()
 $('app').innerHTML=html
-$('modo').textContent=cfg.modo==='treino'?'TREINO':'REAL'
+$('modo').textContent=(cfg.empresas.find(e=>e.id===cfg.emp)||cfg.empresas[0]).nome
 $('modo').className=cfg.modo}
 const copiar=t=>{const f=()=>{const x=$('saida');if(x){x.value=t;x.select()}};f();try{navigator.clipboard.writeText(t).catch(f)}catch(e){f()}}
 let armado=''
@@ -191,4 +198,3 @@ const n=db.ops.length;ACOES[a](x);if(a!=='desfazer'&&a!=='apagar')armado='';if(a
 const y=scrollY;desenhar();scrollTo(0,y)})
 document.addEventListener('change',e=>{if(e.target.id==='opsel'){opSel=e.target.value;msg='';const y=scrollY;desenhar();scrollTo(0,y)}})
 addEventListener('hashchange',()=>{msg='';cfg.tab='aprender';desenhar();scrollTo(0,0)})
-desenhar()

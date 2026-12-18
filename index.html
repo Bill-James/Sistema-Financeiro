@@ -3,35 +3,58 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Treino de Contas</title>
-<meta name="claude:search" content="Sistema de estudo de contabilidade e finanças em 12 módulos, para iniciantes. A pessoa lê, regista operações, vê balanço, resultados e caixa, faz testes e missões. Inclui contas a pagar e receber, salários, impostos e indicadores.">
+<meta name="color-scheme" content="dark">
+<title>Assistente de Trabalho</title>
+<meta name="claude:search" content="Assistente pessoal de trabalho para finanças e administração, em tema escuro com azul e laranja neon. Tem painel do dia, contabilidade, tarefas, documentos, agenda de vencimentos, relatórios, calculadoras, simulador e 12 módulos de formação.">
 <style>
-:root{--bg:#f6f4ef;--card:#fff;--ink:#1d1b18;--mut:#726d64;--ac:#0f6b5c;--bad:#b3362c;--line:#e4dfd5}
-@media(prefers-color-scheme:dark){:root{--bg:#141412;--card:#1f1f1c;--ink:#f0ede6;--mut:#a39e93;--ac:#4cc2ab;--bad:#f07f73;--line:#33322d}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
-main{max-width:560px;margin:auto;padding:12px 12px 90px}h1{font-size:20px;margin:0}h2{font-size:16px;margin:0 0 8px}h3{font-size:14px}p{margin:6px 0}small{color:var(--mut)}
-header{display:flex;justify-content:space-between;align-items:center}#modo{font-size:12px;font-weight:700;border:1px solid var(--ac);color:var(--ac);border-radius:20px;padding:3px 10px}#modo.real{border-color:var(--bad);color:var(--bad)}
-section,.it{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:10px}
+:root{color-scheme:dark;--bg:#06080d;--bg2:#0d1220;--card:rgba(17,23,36,.8);--ink:#eaf1ff;--mut:#8d9ab3;--ac:#27b9ff;--ac2:#1d6bff;--or:#ff7a1a;--bad:#ff6a4d;--ok:#2be3c0;--line:rgba(130,160,220,.16)}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(700px 420px at 105% -5%,rgba(255,122,26,.24),transparent 65%),radial-gradient(700px 520px at -15% 100%,rgba(39,185,255,.26),transparent 65%),radial-gradient(520px 380px at 45% 40%,rgba(70,55,190,.16),transparent 70%),var(--bg);background-attachment:fixed}
+main{max-width:560px;margin:auto;padding:12px 12px 96px}h1{font-size:19px;margin:0;letter-spacing:.3px}h1 small{display:block;font-size:11px;font-weight:400;color:var(--mut)}h2{font-size:16px;margin:0 0 8px}h3{font-size:14px}p{margin:6px 0}small{color:var(--mut)}a{color:var(--ac)}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#modo{font-size:12px;font-weight:700;border:1px solid var(--ac);color:var(--ac);border-radius:20px;padding:4px 11px;text-decoration:none;max-width:48%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;box-shadow:0 0 14px rgba(39,185,255,.25)}#modo.real{border-color:var(--or);color:var(--or);box-shadow:0 0 14px rgba(255,122,26,.3)}
+section,.it{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-top:12px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.hero,.tile{border:1px solid transparent;background:linear-gradient(var(--bg2),var(--bg2)) padding-box,linear-gradient(135deg,var(--ac),rgba(255,255,255,0) 40%,var(--or)) border-box}
+.hero{border-radius:18px;padding:16px;margin-top:12px}.hero h2{font-size:24px;margin:2px 0 6px}
 .it{display:flex;justify-content:space-between;align-items:center;color:var(--ink);text-decoration:none}
-.r{display:flex;justify-content:space-between;gap:10px;padding:3px 0;font-variant-numeric:tabular-nums}.r span:last-child{text-align:right;white-space:nowrap}.t{border-top:1px solid var(--line);font-weight:700}
-.g{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.w{grid-column:1/-1;display:block}label{font-size:12px;color:var(--mut);display:flex;flex-direction:column;justify-content:flex-end}.ck{flex-direction:row;align-items:center;justify-content:flex-start;gap:6px}
-input,select,textarea,button{font:inherit;font-size:15px;border-radius:10px;border:1px solid var(--line);padding:10px;width:100%;background:var(--bg);color:var(--ink);min-width:0}.ck input{width:auto}
-button{cursor:pointer;background:var(--card);font-weight:600;margin-top:6px}button.p{background:var(--ac);border-color:var(--ac);color:var(--card)}button.ok{border:2px solid var(--ac)}button.x{border:2px solid var(--bad)}button.s{font-size:13px;padding:6px}
-.ok{color:var(--ac)}.x{color:var(--bad)}.m{overflow-wrap:anywhere}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.tile{display:block;border-radius:16px;padding:14px;color:var(--ink);text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.35)}.tile b{display:block}.bar{margin-top:10px;text-align:center;background:linear-gradient(var(--bg2),var(--bg2)) padding-box,linear-gradient(135deg,var(--or),rgba(255,255,255,0) 50%,var(--ac)) border-box}
+.kg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px}.kpi small{display:block}.kpi b{font-size:17px;font-variant-numeric:tabular-nums}
+.r{display:flex;justify-content:space-between;gap:10px;padding:4px 0;font-variant-numeric:tabular-nums}.r span:last-child{text-align:right}.t{border-top:1px solid var(--line);font-weight:700}
+.ag{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.w{grid-column:1/-1;display:block}label{font-size:12px;color:var(--mut);display:flex;flex-direction:column;justify-content:flex-end;gap:3px}.ck{flex-direction:row;align-items:center;justify-content:flex-start;gap:6px}
+input,select,textarea,button{font:inherit;font-size:15px;border-radius:12px;border:1px solid var(--line);padding:10px;width:100%;background:rgba(255,255,255,.05);color:var(--ink);min-width:0}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--ac);border-color:transparent}option{background:#0d1220}.ck input{width:auto}
+button{cursor:pointer;font-weight:600;margin-top:6px}
+button.p{background:linear-gradient(135deg,var(--ac2),var(--ac));border:0;color:#021019;box-shadow:0 0 20px rgba(39,185,255,.35)}
+button.o{background:linear-gradient(135deg,#ff5a1f,#ffa22e);border:0;color:#1d0a00;box-shadow:0 0 20px rgba(255,122,26,.35)}
+button.ok{border:2px solid var(--ok)}button.x{border:2px solid var(--bad)}button.s{font-size:13px;padding:7px}button.st{text-align:left;font-weight:500}
+.ok{color:var(--ok)}.x{color:var(--bad)}.m{overflow-wrap:anywhere}
+.b{display:inline-block;font-size:11px;font-weight:700;border-radius:20px;padding:1px 8px;border:1px solid currentColor;white-space:nowrap}
+.k-Cobrar,.e3{color:var(--ok)}.k-Pagar{color:var(--or)}.k-Tarefa,.k-Compromisso,.e1{color:var(--ac)}.k-Documento{color:#b69bff}.k-Imposto,.e2{color:var(--bad)}.e0{color:var(--mut)}
+.pb{height:6px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden;margin:8px 0}.pb i{display:block;height:100%;background:linear-gradient(90deg,var(--ac),var(--or))}
 .sc{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:5px 4px;text-align:left}
-details{border-bottom:1px solid var(--line);padding:7px 0}summary{cursor:pointer;font-weight:600}ol{padding-left:20px;margin:0}li{margin-bottom:6px}
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.tit{margin-top:12px}
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;gap:6px;background:var(--card);border-top:1px solid var(--line);padding:8px}nav a{flex:1;max-width:180px;text-align:center;padding:10px;color:var(--ink);text-decoration:none;font-weight:600}
+details{border-bottom:1px solid var(--line);padding:7px 0}summary{cursor:pointer;font-weight:600}ol{padding-left:20px;margin:6px 0}li{margin-bottom:6px}
+.tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:6px;margin-top:10px}.tabs button{margin-top:0}.tit{margin:14px 0 0;font-size:20px;background:linear-gradient(90deg,var(--ac),var(--or));-webkit-background-clip:text;background-clip:text;color:transparent}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;gap:2px;background:rgba(8,11,18,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav a{flex:1;max-width:120px;text-align:center;padding:10px 2px;color:var(--mut);text-decoration:none;font-weight:600;font-size:13px;border-radius:10px}nav a.on{color:var(--or);box-shadow:inset 0 2px 0 var(--or);background:rgba(255,122,26,.08)}
+#lock{position:fixed;inset:0;z-index:99;background:var(--bg);display:grid;place-items:center;padding:24px}#lock div{width:100%;max-width:320px;text-align:center}
+#imp{display:none}
+@media print{body>*:not(#imp){display:none!important}#imp{display:block;white-space:pre-wrap;font:12pt/1.4 monospace;color:#000;background:#fff}body{background:#fff}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <main>
-<header><h1>Treino de Contas</h1><span id="modo"></span></header>
+<header><h1>Assistente de Trabalho<small>O teu assistente pessoal de trabalho</small></h1><a id="modo" href="#seg"></a></header>
 <div id="app"></div>
 </main>
-<nav><a href="#inicio">Módulos</a><a href="#trabalho">Trabalho</a><a href="#missoes">Missões</a><a href="#mais">Mais</a></nav>
+<nav><a href="#inicio">Painel</a><a href="#fin">Finanças</a><a href="#adm">Admin</a><a href="#ops">Operações</a><a href="#mais">Mais</a></nav>
+<div id="lock" hidden><div><h2>Assistente bloqueado</h2><input id="lk" type="password" inputmode="numeric" placeholder="PIN"><button id="lkb" class="p">Entrar</button><p id="lkm" class="x"></p></div></div>
+<div id="imp"></div>
 <script src="motor.js"></script>
 <script src="aulas.js"></script>
 <script src="app.js"></script>
+<script src="assist.js"></script>
+<script>desenhar()</script>
 </body>
 </html>
